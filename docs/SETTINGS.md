@@ -54,6 +54,10 @@ Most settings change in-game, in the Video and Controls menus. Oblivion.ini keys
 - [Gameplay] bCombatDecisionRate=1: the combat AI rolls each of its dice at most 30 times a second: to attack or
   hold, to leap at you, to cast or shoot, to release a drawn bow, to dodge and sidestep, to stop blocking. At high
   frame rates it otherwise rolls them every frame, and every enemy attacks, leaps, dodges and shoots far more often
+- [Leveling] iAttributeMax=255, iSkillMax=255: how high levelling up raises attributes, and use, training and books
+  raise skills; 100 is the game's own limit, 255 the most a save can hold
+- [Leveling] iFormulaMax=255: how much of an attribute or skill the formulas count (damage, spell cost, sneaking,
+  barter), for everyone; 100 is the game's own
 - [Combat] bBowDrawCancel=1: Ready Weapon (R) while drawing a bow puts the arrow back without shooting
 - [Archery] bSkyrimArchery=1: the switch for all of the archery changes below; 0 keeps Oblivion's archery
 - [Archery] bArcheryZoom=1, fArcheryZoom=2.0: hold Block while an arrow is drawn to zoom in, at any Marksman skill

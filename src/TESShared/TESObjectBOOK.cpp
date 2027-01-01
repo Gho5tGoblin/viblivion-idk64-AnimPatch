@@ -1,6 +1,7 @@
 // File src: OR PDB (W:/Altar/Oblivion/Sources/TES Shared/TESObjectBOOK.cpp).
 #include <float.h>
 #include <malloc.h>
+#include "TESShared/StatCaps.h"
 #include "Oblivion/AI/PlayerCharacter.h"
 #include "Oblivion/Interface/InterfaceManager.h"
 #include "Oblivion/Interface/Menus/BookMenu.h"
@@ -216,7 +217,7 @@ bool TESObjectBOOK::Activate(TESObjectREFR* apItemActivated, TESObjectREFR* apAc
         if (pActor == pPlayer)
         {
             pPlayer->IncMiscStat(PlayerCharacter::MSL_BOOKS_READ, 1);
-            if (GetTeaches() != ActorValue::SKILL_NONE && pPlayer->GetBaseActorValue(GetTeaches()) < 100)
+            if (GetTeaches() != ActorValue::SKILL_NONE && pPlayer->GetBaseActorValue(GetTeaches()) < StatCaps::Skill())
             {
                 pPlayer->IncMiscStat(PlayerCharacter::MSL_SKILL_BOOKS_READ, 1);
                 TESSkill* pskill = pDataHandler->GetSkill(ActorValue::ToArrayIndex(ActorValue::SKILL, GetTeaches()));

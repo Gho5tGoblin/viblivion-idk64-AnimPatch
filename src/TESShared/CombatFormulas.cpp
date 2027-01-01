@@ -1,4 +1,5 @@
 // File src: OR PDB (W:/Altar/Oblivion/Sources/TES Shared/CombatFormulas.cpp).
+#include "TESShared/StatCaps.h"
 #include "BSHavok/bhkBlendController.h"
 #include "Oblivion/AI/Archery.h"
 #include "BSHavok/bhkCharacterController.h"
@@ -1209,8 +1210,8 @@ void CombatFormulas::CalcHandToHandDamage(SInt32 aiSkill, SInt32 aiLuck, SInt32 
 #if OBLIVION_VERSION < OBLIVION_1_2_0214 || defined(XENON)
     float fskill = GamePlayFormulas::GetLuckModifiedSkill(aiSkill, aiLuck) * 0.01f * fHandDamageSkillMult.uValue.f + fHandDamageSkillBase.uValue.f;
     SInt32 strength = aiStrength;
-    if (strength >= 100)
-        strength = 100;
+    if (strength >= StatCaps::Formula())
+        strength = StatCaps::Formula();
     float fdamageStrength = strength * 0.01f * fHandDamageStrengthMult.uValue.f + fHandDamageStrengthBase.uValue.f;
     float damage = fdamageStrength * fskill * CalcFatigueMultForCombat(afFatiguePercent);
     afHealthDamage = damage;
@@ -1221,12 +1222,14 @@ void CombatFormulas::CalcHandToHandDamage(SInt32 aiSkill, SInt32 aiLuck, SInt32 
     float fdamageSkill = GamePlayFormulas::GetLuckModifiedSkill(aiSkill, aiLuck);
     float fskill = fdamageSkill * 0.01f * fHandDamageSkillMult.uValue.f + fHandDamageSkillBase.uValue.f;
     SInt32 strength = aiStrength;
-    if (strength >= 100)
-        strength = 100;
+    if (strength >= StatCaps::Formula())
+        strength = StatCaps::Formula();
     float fdamageStrength = strength * 0.01f * fHandDamageStrengthMult.uValue.f + fHandDamageStrengthBase.uValue.f;
     float damage = fdamageStrength * fskill * CalcFatigueMultForCombat(afFatiguePercent);
     afHealthDamage = damage;
-    float t = (damage < 1.0f) ? damage : 1.0f;
+    // Skill and strength at 100 reach at most fHandHealthMax; past it they raise that too.
+    const float fMost = (fdamageSkill > 100.0f ? fdamageSkill * 0.01f : 1.0f) * (strength > 100 ? strength * 0.01f : 1.0f);
+    float t = (damage < fMost) ? damage : fMost;
     float health = fHandHealthMin.uValue.f + (fHandHealthMax.uValue.f - fHandHealthMin.uValue.f) * t;
     afHealthDamage = health;
     if (abOpponentKnockedOut & 0xFF)
@@ -1373,7 +1376,7 @@ extern SettingT<GameSettingCollection> fArrowWeakGravity;
 // FUNCTION PC1.2.1 0x00547590 XB1.2.1 ? PC1.2 0x00547650 PC1.1 0x0053B6E0 PC1.0 0x0053BD60 XB1.0 ?.
 float CombatFormulas::CalcFatigueBlocking(SInt32 aiBlockSkill, float afFullDamage, float afPercentBlocked)
 {
-    float fskillFatigue = aiBlockSkill * fFatigueBlockSkillMult.uValue.f + fFatigueBlockSkillBase.uValue.f;
+    float fskillFatigue = StatCaps::Linear((float)aiBlockSkill, fFatigueBlockSkillMult.uValue.f, fFatigueBlockSkillBase.uValue.f);
     float scalePart = fFatigueBlockMult.uValue.f * afPercentBlocked + fFatigueBlockBase.uValue.f;
     float fdamageReceived = fskillFatigue + scalePart;
     return fdamageReceived;
@@ -1417,10 +1420,11 @@ float CombatFormulas::GetKnockbackSpeed(SInt32 aiAgility, SInt32 aiLuck, float a
 #else
     float skill = GamePlayFormulas::GetLuckModifiedSkill(aiAgility, aiLuck);
 #endif
-    float fmodAgility = skill / GamePlayFormulas::CalcFatigueMult(afFatiguePercent);
+    const float fOver = skill > 100.0 ? (float)(100.0 / skill) : 1.0f;   // past 100 less and less, never a pull toward the attacker
+    float fmodAgility = (skill > 100.0 ? 100.0 : skill) / GamePlayFormulas::CalcFatigueMult(afFatiguePercent);
     float fdamage = aiDamage * fKnockbackDamageMult.uValue.f + fKnockbackDamageBase.uValue.f;
     float fagility = fKnockbackAgilMult.uValue.f * fmodAgility + fKnockbackAgilBase.uValue.f;
-    float result = fdamage * fagility;
+    float result = fdamage * fagility * fOver;
     return result;
 }
 
@@ -1429,7 +1433,7 @@ float CombatFormulas::GetKnockbackSpeed(SInt32 aiAgility, SInt32 aiLuck, float a
 float CombatFormulas::GetArrowGravity(float afArrowPower, float afMarksmanSkill, SInt32 aiLuck)
 {
     float fmodMarksman = GamePlayFormulas::GetLuckModifiedSkill((SInt32)afMarksmanSkill, aiLuck);
-    float fskillGravity = fArrowGravityBase.uValue.f - fArrowGravityMult.uValue.f * fmodMarksman;
+    float fskillGravity = StatCaps::Linear(fmodMarksman, -fArrowGravityMult.uValue.f, fArrowGravityBase.uValue.f);
     float fgravity = fskillGravity * afArrowPower + (1.0f - afArrowPower) * fArrowWeakGravity.uValue.f;
     if (fgravity < 0.0f)
         fgravity = 0.0f;
@@ -1563,8 +1567,8 @@ float CombatFormulas::CalcWeaponDamage(SInt32 aiSkill, SInt32 aiLuck, SInt32 aiS
     float fdamageWeaponCondition = afWeaponCondition * fDamageWeaponConditionMult.uValue.f + fDamageWeaponConditionBase.uValue.f;
     float fdamageSkill = (fskill * 0.01f) * fDamageSkillMult.uValue.f + fDamageSkillBase.uValue.f;
     SInt32 iStrength = aiStrength;
-    if (iStrength >= 100)
-        iStrength = 100;
+    if (iStrength >= StatCaps::Formula())
+        iStrength = StatCaps::Formula();
     float fdamageStrength = iStrength * 0.01f * fDamageStrengthMult.uValue.f + fDamageStrengthBase.uValue.f;
     float fnewDamageWeaponCondition = abIgnoreFatigue ? 1.0f : CalcFatigueMultForCombat(afFatiguePercent);
     float fdamageValue = fdamageWeaponCondition * fdamageWeapon * fdamageSkill * fdamageStrength * fnewDamageWeaponCondition;

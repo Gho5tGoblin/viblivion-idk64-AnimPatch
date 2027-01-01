@@ -973,6 +973,10 @@
 				>
 			</File>
 			<File
+				RelativePath="TESShared\StatCaps.cpp"
+				>
+			</File>
+			<File
 				RelativePath="TESShared\CreatureSounds.cpp"
 				>
 			</File>

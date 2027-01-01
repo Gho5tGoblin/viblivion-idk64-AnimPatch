@@ -1,3 +1,4 @@
+#include "TESShared/StatCaps.h"
 #include "OBSE/obse_prefix.h"
 #include "OBSE/Commands_ActorValue.h"
 #include "OBSE/ParamInfos.h"
@@ -28,8 +29,8 @@ float GetLuckModifiedSkill(SInt32 skill, SInt32 luck, bool capped)
 
 	float result = luck * fActorLuckSkillMult.uValue.f;
 	result += (iActorLuckSkillBase.uValue.i + skill) * 1.0f;
-	if (result > 100)
-		result = 100;
+	if (result > StatCaps::Formula())   // as the game's own formulas count it
+		result = StatCaps::Formula();
 	else if (result < 0)
 		result = 0;
 	return result;

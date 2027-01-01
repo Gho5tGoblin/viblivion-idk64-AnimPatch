@@ -1,4 +1,5 @@
 // File src: OR PDB (W:/Altar/Oblivion/Sources/TES Shared/AIFormulas.cpp).
+#include "TESShared/StatCaps.h"
 #include "BSHavok/bhkBlendController.h"
 #include "BSHavok/bhkCharacterController.h"
 #include "BSHavok/bhkCollisionObject.h"
@@ -1334,10 +1335,10 @@ SInt32 CalcDetectionLevel(SInt32 aiObserverSkill, SInt32 aiTargetSkill, SInt32 a
     float fUseTarget = 0.0f;
     if (abUseTargetSkill)
         fUseTarget = 1.0f;
-    if (aiObserverSkill > 100)
-        aiObserverSkill = 100;
-    if (aiTargetSkill > 100)
-        aiTargetSkill = 100;
+    if (aiObserverSkill > StatCaps::Formula())
+        aiObserverSkill = StatCaps::Formula();
+    if (aiTargetSkill > StatCaps::Formula())
+        aiTargetSkill = StatCaps::Formula();
     float fSkill = (fDistance * (float)aiObserverSkill - (float)aiTargetSkill * fUseTarget) * fSneakSkillMult.uValue.f;
     float fAttack = 0.0f;
     if (abAttacking)

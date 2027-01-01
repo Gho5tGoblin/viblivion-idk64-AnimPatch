@@ -1,4 +1,5 @@
 // File src: OR PDB (W:/Altar/Oblivion/Sources/TES Shared/GamePlayFormulas.cpp).
+#include "TESShared/StatCaps.h"
 #include "BSHavok/bhkBlendController.h"
 #include "BSHavok/bhkCharacterController.h"
 #include "BSHavok/bhkCollisionObject.h"
@@ -1687,6 +1688,8 @@ bool GamePlayFormulas::GetBarterOfferChance(SInt32 aiActorMercantileSkill, SInt3
     else
     {
         double imerc = (aiTargetMercantileSkill - aiActorMercantileSkill + 100) / 10.0;
+        if (imerc < 0.0)   // a difference over 100: no power of it
+            imerc = 0.0;
         double imod = ((aiTargetDispostion - 10) / 10) * fBarterHaggleDispMult.uValue.f;
         float fofferchance = pow(imerc, (double)fBarterHaggleCurve.uValue.f)
             - fBarterHaggleBase.uValue.f * afPriceChange
@@ -1708,7 +1711,7 @@ extern SettingT<GameSettingCollection> fBarterBuyMult;
 float GamePlayFormulas::GetBuyValuePercentage(SInt32 aiTargetMercantileSkill, SInt32 aiTargetDispostion)
 {
     double afdouble = aiTargetMercantileSkill;
-    float fpercent = fBarterBuyBase.uValue.f - sqrt(200.0 - (afdouble > 100.0 ? 100.0 : afdouble)) * fBarterBuyMult.uValue.f
+    float fpercent = fBarterBuyBase.uValue.f - sqrt(afdouble > 100.0 ? 10000.0 / afdouble : 200.0 - afdouble) * fBarterBuyMult.uValue.f
         - ((aiTargetDispostion - 50) / 10) * fBarterDispBase.uValue.f;
     return fpercent * 0.01;
 }
@@ -1718,7 +1721,7 @@ float GamePlayFormulas::GetBuyValuePercentage(SInt32 aiTargetMercantileSkill, SI
 float GamePlayFormulas::GetSellValuePercentage(SInt32 aiTargetMercantileSkill, SInt32 aiTargetDispostion)
 {
     double afdouble = aiTargetMercantileSkill;
-    float fpercent = sqrt(200.0 - (afdouble > 100.0 ? 100.0 : afdouble)) * fBarterSellMult.uValue.f + fBarterSellBase.uValue.f
+    float fpercent = sqrt(afdouble > 100.0 ? 10000.0 / afdouble : 200.0 - afdouble) * fBarterSellMult.uValue.f + fBarterSellBase.uValue.f
         + ((aiTargetDispostion - 50) / 10) * fBarterDispBase.uValue.f;
     return fpercent * 0.01;
 }
@@ -1836,7 +1839,12 @@ float GamePlayFormulas::GetActorFlySpeed(float afSpeed, float afEncumbrance)
 SInt32 GamePlayFormulas::CalculateBribeAmount(float afBribeScale, SInt32 aiPCLevel, SInt32 aiNPCLevel, float afBribeNPCLevelMult, SInt32 aiBribeAmountMax, float afBribeCostCurve,
                                          SInt32 aiPCSpeech, SInt32 aiNPCSpeech, float afBribeSpeechcraftMult)
 {
-    SInt32 iBribeAmount = (SInt32)(pow(aiNPCLevel * afBribeNPCLevelMult + aiPCLevel - ((double)aiPCSpeech - aiNPCSpeech - 100.0) * afBribeSpeechcraftMult, (double)afBribeCostCurve) * afBribeScale);
+    double dBribe = aiNPCLevel * afBribeNPCLevelMult + aiPCLevel - ((double)aiPCSpeech - aiNPCSpeech - 100.0) * afBribeSpeechcraftMult;
+    if (dBribe < 0.0)   // a difference over 100: no power of it
+        dBribe = 0.0;
+    SInt32 iBribeAmount = (SInt32)(pow(dBribe, (double)afBribeCostCurve) * afBribeScale);
+    if (dBribe == 0.0)
+        iBribeAmount = 1;
     if (iBribeAmount > aiBribeAmountMax)
         iBribeAmount = aiBribeAmountMax;
     return iBribeAmount;
@@ -2009,7 +2017,7 @@ float GamePlayFormulas::GetLuckModifiedSkill(SInt32 aiSkillValue, SInt32 aiLuckV
 {
     float fLuckMod = aiLuckValue * fActorLuckSkillMult.uValue.f;
     fLuckMod = fLuckMod + iActorLuckSkillBase.uValue.i;
-    return max(min(aiSkillValue + fLuckMod, 100.0f), 0.0f);
+    return max(min(aiSkillValue + fLuckMod, (float)StatCaps::Formula()), 0.0f);
 }
 
 // Name & args & locals src: OR PDB.
@@ -2251,6 +2259,8 @@ SInt32 GamePlayFormulas::CalculateMaxAward(SInt32 aiNPCDisposition, SInt32 aiPCS
         aiNPCDisposition = 1;
     float DispositionMod = (100.0f - aiNPCDisposition) / 100.0f;
     SInt32 iMaxAward = (SInt32)(pow((double)DispositionMod, (double)afPersuasionCurve) * (float)((aiPCSpeechcraft - aiNPCSpeechcraft + 100) * afPersuasionMod));
+    if (iMaxAward < 0)   // the NPC's speechcraft is over 100 higher
+        iMaxAward = 0;
     SInt32 iMax = 100 - aiNPCDisposition;
     if (iMaxAward > iMax)
         iMaxAward = iMax;
@@ -2487,7 +2497,7 @@ float GamePlayFormulas::CalcImpactShaderAmount(float afDistance)
 // FUNCTION PC1.2.1 0x00548A60 XB1.2.1 ? PC1.2 0x00548B20 PC1.1 0x0053C920 PC1.0 0x0053CFA0 XB1.0 ?.
 float GamePlayFormulas::GetLockPickAutoAttemptOdds(float afBase, float afDifficulty, float afOffset, SInt32 aiPlayerSecurity, SInt32 aiNumTumblers)
 {
-    if (aiPlayerSecurity > 100)
-        aiPlayerSecurity = 100;
+    if (aiPlayerSecurity > StatCaps::Formula())
+        aiPlayerSecurity = StatCaps::Formula();
     return (float)(pow((double)((afBase + aiPlayerSecurity * afDifficulty) / 100.0f), aiNumTumblers) * 100.0 + afOffset);
 }

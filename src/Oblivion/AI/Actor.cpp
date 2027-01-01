@@ -1,5 +1,6 @@
 // File src: OR PDB (W:/Altar/Oblivion/Sources/Oblivion/AI/Actor.cpp).
 #ifdef VIBLIVION
+#include "TESShared/StatCaps.h"
 #include "Oblivion/AI/Survival.h"
 #include "Oblivion/AI/Camping.h"
 #include "Oblivion/AI/Archery.h"
@@ -10694,7 +10695,7 @@ bhkCharacterController* Actor::Move(float afDeltaTime, NiPoint3& arDeltaMove, UI
             Actor* rider = GetRider();
             if (rider && rider->GetCharController())
                 pcon = rider->GetCharController();
-            float scale = pcon->fAcrobatics * gs_fJumpFallSkillMult.uValue.f + gs_fJumpFallSkillBase.uValue.f;
+            float scale = StatCaps::Linear(pcon->fAcrobatics, gs_fJumpFallSkillMult.uValue.f, gs_fJumpFallSkillBase.uValue.f, 1.0f);
             scale *= damage;
             bool immune = false;
             TESForm* base = GetObjectReference();

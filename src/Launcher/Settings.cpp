@@ -561,6 +561,15 @@ static const Setting kaCombat[] = {
      "for. Without it, at a high frame rate they do all of it far more often: goblins and rats leap at you back to "
      "back, archers loose sooner.",
      1},
+    {"Leveling", S::WHOLE, "Leveling", "iAttributeMax", "Highest attribute from leveling up",
+     "100 is the game's own limit. 255 is the most a save can hold.", 255, 100, 255, "%d"},
+    {"Leveling", S::WHOLE, "Leveling", "iSkillMax", "Highest skill",
+     "From use, training and books. You level up by raising major skills, so past 100 you keep leveling.", 255, 100, 255,
+     "%d"},
+    {"Leveling", S::WHOLE, "Leveling", "iFormulaMax", "How much of them counts",
+     "Damage, spell cost, sneaking, prices and the rest use attributes and skills up to this, for enemies too. 100 is "
+     "the game's own.",
+     255, 100, 255, "%d"},
     {"Archery", S::TOGGLE, "Combat", "bBowDrawCancel", "Ready Weapon lowers a drawn bow",
      "Press Ready Weapon (R) while drawing to lower the bow without shooting.", 1},
     {"Skyrim-style archery", S::TOGGLE, "Archery", "bSkyrimArchery", "Skyrim-style archery",

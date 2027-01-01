@@ -1,6 +1,7 @@
 // File src: OR PDB (W:/Altar/Oblivion/Sources/Oblivion/Interface/Menus/TrainingMenu.cpp).
 #include <ctype.h>
 #include <mbstring.h>
+#include "TESShared/StatCaps.h"
 #include "Oblivion/AI/PlayerCharacter.h"
 #include "TESShared/MenuGameSettings.h"
 #include "Oblivion/Interface/InterfaceManager.h"
@@ -217,7 +218,7 @@ Tile* TrainingMenu::Create(Actor* apActor)
         pme->pSkillPicture->Set(Tile::eFilename, pIcon ? pIcon : "");
         PlayerCharacter* pPlayerRef = pPlayer;
         eSkill = (ActorValue::Index)(((TESSkill*)pme->pSkill)->GetData()->eIndex);
-        if (pPlayerRef->GetActorValue(eSkill) >= (SInt32)pme->iMaxTrain)
+        if (pPlayerRef->GetActorValue(eSkill) >= (SInt32)pme->iMaxTrain || pPlayerRef->GetBaseActorValue(eSkill) >= StatCaps::Skill())
         {
             pme->pWarningText->Set(Tile::eString, sCanNotTrainHigher.uValue.str);
             pme->pTrainButton->Set(Tile::eVisible, 1.0f);

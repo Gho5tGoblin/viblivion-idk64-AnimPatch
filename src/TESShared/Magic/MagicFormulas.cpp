@@ -1,5 +1,6 @@
 // File src: OR PDB (W:/Altar/Oblivion/Sources/TES Shared/Magic/MagicFormulas.cpp).
 #include <ctype.h>
+#include "TESShared/StatCaps.h"
 #include "RHI/D3DXMath.h"
 #include <float.h>
 #include "Gamebryo2.0/CORELIBS/NiMain/NiTPointerAllocator.h"
@@ -979,6 +980,9 @@ float MagicFormulas::AdjustMagicSpellCost(float afSpellCost, SInt32 aiCasterSkil
 {
     float fskill = GamePlayFormulas::GetLuckModifiedSkill(aiCasterSkill, aiCasterLuck) / 100.0f;
     float fSkillModifier = (1.0f - fskill) * fMagicCasterSkillCostMult.uValue.f + fMagicCasterSkillCostBase.uValue.f;
+    if (fskill > 1.0f)   // the line would cross 0
+        fSkillModifier = StatCaps::Linear(fskill, -fMagicCasterSkillCostMult.uValue.f,
+            fMagicCasterSkillCostMult.uValue.f + fMagicCasterSkillCostBase.uValue.f, 1.0f);
     afSpellCost = fSkillModifier * afSpellCost;
     return afSpellCost;
 }

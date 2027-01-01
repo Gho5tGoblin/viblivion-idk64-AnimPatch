@@ -1,4 +1,5 @@
 // File src: OR PDB (W:/Altar/Oblivion/Sources/Oblivion/Interface/Menus/LevelUpMenu.cpp).
+#include "TESShared/StatCaps.h"
 #include "Oblivion/AI/PlayerCharacter.h"
 #include "TESShared/MenuGameSettings.h"
 #include "Oblivion/Interface/InterfaceManager.h"
@@ -53,7 +54,7 @@ void LevelUpMenu::DoClick(SInt32 aiID, Tile* apTarget)
         ActorValue::Index eattribute = ActorValue::ToActorValue(ActorValue::ATTRIBUTE, (SInt32)apTarget->GetFloat(Tile::eListIndex));
         apTarget->Set(Tile::eUser0, 2.0f);
         SInt32 inewValue = pPlayer->GetBaseActorValue(eattribute) + pPlayer->GetLevelUpBonus(eattribute);
-        apTarget->Set(Tile::eUser3, (float)(inewValue <= 100 ? inewValue : 100));
+        apTarget->Set(Tile::eUser3, (float)(inewValue <= StatCaps::Attribute() ? inewValue : StatCaps::Attribute()));
         InterfaceManager::PlayMenuSound(MENU_SOUND_PLACE_TOKEN);
         iNumberCoins--;
     }
@@ -71,7 +72,7 @@ void LevelUpMenu::DoClick(SInt32 aiID, Tile* apTarget)
         Tile* pitem = ((Tile*)this->pList)->xChildren.GetNext(xelem);
         if ((SInt32)this->iNumberCoins > 0)
         {
-            if (pPlayer->GetBaseActorValue(ActorValue::ToActorValue(ActorValue::ATTRIBUTE, (SInt32)pitem->GetFloat(Tile::eListIndex))) < 100)
+            if (pPlayer->GetBaseActorValue(ActorValue::ToActorValue(ActorValue::ATTRIBUTE, (SInt32)pitem->GetFloat(Tile::eListIndex))) < StatCaps::Attribute())
                 pitem->Set(Tile::eUser6, 2.0f);
             else
                 pitem->Set(Tile::eUser6, 1.0f);
@@ -265,9 +266,9 @@ void LevelUpMenu::UpdateList()
         ActorValue::Index eattribute = ActorValue::ToActorValue(ActorValue::ATTRIBUTE, a);
         pnew->Set(Tile::eListIndex, (float)a);
         SInt32 ibonus = pPlayer->GetLevelUpBonus(eattribute);
-        if (pPlayer->GetBaseActorValue((ActorValue::Index)eattribute) + ibonus > 100)
-            ibonus = 100 - pPlayer->GetBaseActorValue((ActorValue::Index)eattribute);
-        if (ibonus > 1 && pPlayer->GetBaseActorValue((ActorValue::Index)eattribute) < 100)
+        if (pPlayer->GetBaseActorValue((ActorValue::Index)eattribute) + ibonus > StatCaps::Attribute())
+            ibonus = StatCaps::Attribute() - pPlayer->GetBaseActorValue((ActorValue::Index)eattribute);
+        if (ibonus > 1 && pPlayer->GetBaseActorValue((ActorValue::Index)eattribute) < StatCaps::Attribute())
         {
             BSStringT<char> temp_text;
             temp_text.SPrintF("+%i", ibonus);
@@ -289,7 +290,7 @@ void LevelUpMenu::UpdateList()
         }
         ptext[0xFF] = 0;
         pnew->SetName(ptext);
-        if (pPlayer->GetBaseActorValue((ActorValue::Index)eattribute) >= 100)
+        if (pPlayer->GetBaseActorValue((ActorValue::Index)eattribute) >= StatCaps::Attribute())
         {
             pnew->Set(Tile::eUser6, 0.0f);
             imax_avail--;

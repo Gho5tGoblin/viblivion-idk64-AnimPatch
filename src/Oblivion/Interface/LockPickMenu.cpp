@@ -1,4 +1,5 @@
 // File src: OR PDB (W:/Altar/Oblivion/Sources/Oblivion/Interface/LockPickMenu.cpp).
+#include "TESShared/StatCaps.h"
 #include "Gamebryo2.0/CORELIBS/NiAnimation/NiControllerSequence.h"
 #include "Oblivion/AI/Actor.h"
 #include "Oblivion/AI/PlayerCharacter.h"
@@ -674,6 +675,9 @@ void LockPickMenu::VaryTumbler(SInt32 aiTumbler)
         fSkillLockPercent = 1.0f;
         break;
     }
+    const SInt32 iSecurity = pPlayer->GetActorValue(ActorValue::SECURITY);
+    if (iSecurity > 100)   // the table ends at 100: slower tumblers in proportion
+        fSkillLockPercent *= 100.0f / (iSecurity < StatCaps::Formula() ? iSecurity : StatCaps::Formula());
     float fUnitRange = fSkillLockPercent * 1000.0f;
     float fMaxRange = fUnitRange / 5.0f;
     GetRandom();

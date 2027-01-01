@@ -1,4 +1,5 @@
 // File src: OR PDB (W:/Altar/Oblivion/Sources/Oblivion/AI/PlayerCharacter.cpp).
+#include "TESShared/StatCaps.h"
 #include "Oblivion/AI/PlayerAnims.h"
 #include <algorithm>
 #include "Oblivion/AI/Archery.h"
@@ -1265,7 +1266,7 @@ void PlayerCharacter::UseSkill(ActorValue::Index aiWhichSkill, SKILL_ACTION aeSk
     TESSkill* pskill = pDataHandler->GetSkill(ActorValue::ToArrayIndex(ActorValue::SKILL, aiWhichSkill));
     float amount = pskill->GetActionValue(aeSkillAction);
     SInt32 ivalue = GetBaseActorValue((ActorValue::Index)aiWhichSkill);
-    if (ivalue >= 100)
+    if (ivalue >= StatCaps::Skill())
         return;
     if (afModifer != 0.0f)
         amount *= afModifer;
@@ -3995,7 +3996,7 @@ void PlayerCharacter::SetInfamy(SInt32 aiVal)
 // FUNCTION PC1.2.1 0x00668B30 XB1.2.1 0x824166B8 PC1.2 0x006685E0 PC1.1 0x006516B0 PC1.0 0x00651930 XB1.0 ?.
 void PlayerCharacter::UseSkill(ActorValue::Index aiWhichSkill, float afUsage, TESSkill* apSkill, bool abDontIncrementChargenSkillUses)
 {
-    if (GetBaseActorValue((ActorValue::Index)aiWhichSkill) >= 100)
+    if (GetBaseActorValue((ActorValue::Index)aiWhichSkill) >= StatCaps::Skill())
         return;
     if (!apSkill)
         apSkill = pDataHandler->GetSkill(ActorValue::ToArrayIndex(ActorValue::SKILL, aiWhichSkill));
@@ -6084,8 +6085,8 @@ void PlayerCharacter::LevelUpAttribute(ActorValue::Index aiWhichAttribute)
     SInt32 iattributeValue = GetBaseActorValue(aiWhichAttribute);
     SInt32 iCount = GetAttributeSkillCount(aiWhichAttribute);
     iattributeValue += GamePlayFormulas::GetLevelUpBonusMult(iCount);
-    if (iattributeValue > 100)
-        iattributeValue = 100;
+    if (iattributeValue > StatCaps::Attribute())
+        iattributeValue = StatCaps::Attribute();
     PlayerCharacter::SetActorValue(aiWhichAttribute, iattributeValue);
 }
 
@@ -6904,7 +6905,7 @@ void PlayerCharacter::CalculateSkillAdvancementUses()
                 step = uses;
                 uses = 0.0f;
             }
-            if (GetBaseActorValue((ActorValue::Index)i) < 100)
+            if (GetBaseActorValue((ActorValue::Index)i) < StatCaps::Skill())
             {
                 TESSkill* pskill = pDataHandler->GetSkill(ActorValue::ToArrayIndex(ActorValue::SKILL, (ActorValue::Index)i));
                 if (pskill)
@@ -7930,7 +7931,7 @@ void PlayerCharacter::GoToExteriorJailMarker()
                 fTempUsage[ActorValue::ToArrayIndex(ActorValue::SKILL, (ActorValue::Index)iSkill)] -= 1.0;
                 SetActorBaseValue(pskill->GetIndex(), GetBaseActorValue(pskill->GetIndex()) - 1);
             }
-            else
+            else if (GetBaseActorValue(pskill->GetIndex()) < 255)   // a byte: 256 would be 0
             {
                 SetActorBaseValue(pskill->GetIndex(), GetBaseActorValue(pskill->GetIndex()) + 1);
                 fTempUsage[ActorValue::ToArrayIndex(ActorValue::SKILL, (ActorValue::Index)iSkill)] += 1.0;
@@ -8429,6 +8430,8 @@ static inline void PlayerAdvanceSkill_PlaySound(bool abNewInstance, bool abSkipP
 // FUNCTION PC1.2.1 0x00668070 XB1.2.1 0x82414F20 PC1.2 0x00667B20 PC1.1 0x00651280 PC1.0 0x00651510 XB1.0 ?.
 void PlayerCharacter::AdvanceSkill(TESSkill* apSkill, bool abUsedBook, bool abShowMessage)
 {
+    if (GetBaseActorValue((ActorValue::Index)apSkill->GetIndex()) >= 255)   // a byte: 256 would be 0
+        return;
     IncMiscStat(MSL_SKILL_INCREASES, 1);
 #ifdef VIBLIVION_OBSE
     OBSEHooks::SkillUp(apSkill->GetIndex());  // OBSE's OnSkillUp event
