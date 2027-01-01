@@ -2280,7 +2280,7 @@ typedef NiTMapBase<NiTPointerAllocator<unsigned int>, unsigned short, AnimSequen
 // is set. Returns whether the sequence was added or queued.
 // Name & args src: OR PDB.
 // FUNCTION PC1.2.1 0x00474070 XB1.2.1 0x8219B678 PC1.2 0x00473F80 PC1.1 0x0046DC80 PC1.0 0x0046DD20 XB1.0 ?.
-bool Animation::AddAnimation(KFModel* apKFModel, bool abDelaySequenceClone)
+bool Animation::AddAnimation(KFModel* apKFModel, bool abDelaySequenceClone, void (*apFit)(BSAnimGroupSequence*))
 {
     NiPointer<TESAnimGroup> spanimGroup = apKFModel->GetAnimGroup();
     if (!spanimGroup)
@@ -2350,6 +2350,8 @@ bool Animation::AddAnimation(KFModel* apKFModel, bool abDelaySequenceClone)
     {
     NiControllerSequence* pSequence = apKFModel->GetSequence();
     BSAnimGroupSequence* pseq = new BSAnimGroupSequence((TESAnimGroup*)apKFModel->GetAnimGroup(), pSequence);
+    if (apFit)
+        apFit(pseq);
     panimSeq->SetSequence(pseq);
     if (!spManager->AddSequence(pseq, 0, true))
     {

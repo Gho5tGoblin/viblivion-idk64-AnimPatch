@@ -426,7 +426,8 @@ public:
     // Loads the sequences of a model.
     // Name & args src: OR PDB.
     // FUNCTION PC1.2.1 0x00474070 XB1.2.1 0x8219B678 PC1.2 0x00473F80 PC1.1 0x0046DC80 PC1.0 0x0046DD20 XB1.0 ?.
-    bool AddAnimation(KFModel* apKFModel, bool abDelaySequenceClone);
+    // Viblivion: apFit, if any, changes the copy of the sequence made for this skeleton before its bones are looked up.
+    bool AddAnimation(KFModel* apKFModel, bool abDelaySequenceClone, void (*apFit)(BSAnimGroupSequence*) = 0);
     // Loads the queued KF files, keeping the power attacks, and frees the list.
     // Name src: OR PDB.
     // FUNCTION PC1.2.1 0x004761C0 XB1.2.1 0x8219B390 PC1.2 0x004760D0 PC1.1 0x0046F3D0 PC1.0 0x0046F470 XB1.0 ?.

@@ -1,4 +1,5 @@
 // File src: OR PDB (W:/Altar/Oblivion/Sources/Oblivion/AI/PlayerCharacter.cpp).
+#include "Oblivion/AI/FirstPersonAnims.h"
 #include <algorithm>
 #include "Oblivion/AI/Archery.h"
 #include "OBSE/Hooks_Blockhead.h"
@@ -618,6 +619,9 @@ NiAVObject* p3rdPersonCamera;
 
 // GLOBAL PC1.2.1 0x00B3BB14 XB1.2.1 ? PC1.2 0x00B3BB14 PC1.1 0x00AFDEC8 PC1.0 0x00AE4770 XB1.0 ?. Name src: OR PDB
 NiAVObject* p1stPersonBip;
+#ifdef VIBLIVION
+static UInt32 uiFirstPersonAnims;   // the FirstPersonAnims::GetSignature the animations were loaded with
+#endif
 
 // State cleared on load.
 // GLOBAL PC1.2.1 0x00B3BB08 XB1.2.1 ? PC1.2 0x00B3BB08 PC1.1 0x00AFDEBC PC1.0 0x00AE4764 XB1.0 ?. Name src: OR PDB
@@ -1608,6 +1612,31 @@ void PlayerCharacter::Resurrect(bool abResetInventory, bool abAttach3D, bool abG
     InitAnimation();
 }
 
+#ifdef VIBLIVION
+// Waits for first person with nothing playing that the process tracks: what it holds of the old animations is theirs.
+void PlayerCharacter::UpdateFirstPersonAnims()
+{
+    if (b3rdPerson || !p1stPersonAnimation || !sp1stPerson3D || !pCurrentProcess || GetAnimAction() != ANIM_ACTION_NONE
+        || IsDead(false) || pSaveLoadGame->GetLoading())
+        return;
+    TESNPC* pnpc = (TESNPC*)GetObjectReference();
+    const UInt32 uiAnims = FirstPersonAnims::GetSignature(pnpc);
+    if (uiAnims == uiFirstPersonAnims && !FirstPersonAnims::TakeReload())
+        return;
+    FirstPersonAnims::TakeReload();
+    uiFirstPersonAnims = uiAnims;
+    SetAnimAction(ANIM_ACTION_NONE, 0);
+    delete p1stPersonAnimation;
+    p1stPersonAnimation = new Animation;
+    p1stPersonAnimation->Init(pModelLoader->BuildKFFileList(sFirstPersonSkeleton.uValue.str, 0),
+        (NiNode*)(NiAVObject*)sp1stPerson3D, this);
+    FirstPersonAnims::Add(pnpc, p1stPersonAnimation);
+    pCurrentProcess->SetArrowBone(p1stPersonAnimation);
+    pCurrentProcess->ForceWeaponDrawnSheathed(IsWeaponDrawn(), p1stPersonBipedAnim, p1stPersonAnimation, this);
+    p1stPersonAnimation->Update(this, 0.0f, -1.0f);
+}
+#endif
+
 // Name src: OR PDB.
 // FUNCTION PC1.2.1 0x0065FF40 XB1.2.1 0x82417A30 PC1.2 0x0065F9F0 PC1.1 0x0064C8B0 PC1.0 0x0064CB40 XB1.0 ?.
 void PlayerCharacter::UpdateAnimation()
@@ -2241,6 +2270,9 @@ NiAVObject* PlayerCharacter::Load3D()
         Error("Missing 'Camera01' on '%s'.", sFirstPersonSkeleton.uValue.str);
     if (!p1stPersonBip)
         Error("Missing 'Bip' on '%s'.", sFirstPersonSkeleton.uValue.str);
+#ifdef VIBLIVION
+    FirstPersonAnims::SetCameraRest(p1stPersonCamera);
+#endif
     p1stPersonNode->Update(0.0f, true);
     float height = p1stPersonCamera->GetWorldTransform().m_Translate.z;
     fEyeHeight = height;
@@ -2263,6 +2295,10 @@ NiAVObject* PlayerCharacter::Load3D()
     b3rdPerson = bsave3rdPerson;
     BSSimpleList<const char*>* pkfFiles = pModelLoader->BuildKFFileList(sFirstPersonSkeleton.uValue.str, 0);
     p1stPersonAnimation->Init(pkfFiles, p1stPersonNode, this);
+#ifdef VIBLIVION
+    FirstPersonAnims::Add(pnpc, p1stPersonAnimation);
+    uiFirstPersonAnims = FirstPersonAnims::GetSignature(pnpc);
+#endif
     BaseProcess* proc = pCurrentProcess;
     proc->SetCurrentWeapon(proc->GetCurrentWeapon(1), 0);
     proc = this->pCurrentProcess;
@@ -5778,6 +5814,9 @@ void PlayerCharacter::Update(float afDelta)
         Interface::ToggleReticle(!bVanityMode && !b3rdPerson && !bAutoVanityMode && !Interface::GetMenuMode());
         if (!IsDead(false) && !IsDying())
             UpdateTimedSystems(g_processManager.GetSystemTimeClock());
+#ifdef VIBLIVION
+        UpdateFirstPersonAnims();
+#endif
         {
             Animation* panim = TESObjectREFR::GetAnimation();
             p1stPersonAnimation->SetMoveSpeed(panim->GetMoveSpeed());
