@@ -2083,6 +2083,9 @@ static bool Update3D(TESObjectREFR* refr)
 		proc->Set3DUpdateFlag(1);
 		proc->Update3dModel(pPlayer);
 		bBipedAnimUpdateSkins = false;
+		// Update3dModel only dresses the body again. OBSE's rebuild loaded the animations too, and mods count on it to
+		// apply ToggleSpecialAnim.
+		pPlayer->InitAnimation();
 		return true;
 	}
 
