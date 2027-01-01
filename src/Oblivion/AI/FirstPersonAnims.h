@@ -9,8 +9,8 @@ class Animation;
 class NiAVObject;
 class TESNPC;
 
-// Data\OBSE\Plugins\FirstPersonAnims.ini names the folders of SpecialAnims that first person takes files from too, and
-// how far each one's arms are moved to sit in view (docs/FIRST_PERSON_ANIMS.md). Without it nothing changes.
+// They come from SpecialAnims beside the first person skeleton, or from the third person one for the folders that
+// Data\OBSE\Plugins\FirstPersonAnims.ini names (docs/FIRST_PERSON_ANIMS.md). Without either nothing changes.
 namespace FirstPersonAnims
 {
     // The first person camera bone as its skeleton has it, before anything is animated.

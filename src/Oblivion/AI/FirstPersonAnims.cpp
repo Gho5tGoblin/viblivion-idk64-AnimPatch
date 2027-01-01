@@ -1,4 +1,7 @@
-// The third person files of SpecialAnims, played on the first person skeleton.
+// Special animations on the first person skeleton.
+//
+// Files made for it, in SpecialAnims beside the first person skeleton under the same folder and name, are played as they
+// are. For a folder without any, FirstPersonAnims.ini can have the third person files used instead.
 //
 // Both skeletons have the same bones, but two things differ:
 // - The height and heading of the body are on "Bip01 NonAccum" in third person files. In first person they are on "Bip",
@@ -22,7 +25,10 @@
 #include "TESShared/Animation.h"
 #include "TESShared/BSAnimGroupSequence.h"
 #include "TESShared/ModelLoader.h"
+#include "TESShared/Settings/Setting.h"
 #include "TESShared/TESNPC.h"
+
+extern SettingT<GameSettingCollection> sFirstPersonSkeleton;
 
 namespace
 {
@@ -32,6 +38,7 @@ namespace
     {
         char acName[128];
         bool bEnabled;
+        bool bOwnFiles;   // has files made for first person
         NiPoint3 shift;   // right, forward, up
     };
 
@@ -53,6 +60,32 @@ namespace
         return (float)atof(buf);
     }
 
+    // The SpecialAnims folder beside a skeleton, for a file of the list.
+    bool GetPath(char (&arOut)[2 * MAX_PATH], const char* apSkeleton, const char* apFile)
+    {
+        const char* pSlash = apSkeleton ? strrchr(apSkeleton, '\\') : 0;
+        if (!pSlash || (size_t)(pSlash - apSkeleton) + strlen(apFile) + 16 > sizeof(arOut))
+            return false;
+        sprintf(arOut, "%.*s\\SpecialAnims\\%s", (int)(pSlash - apSkeleton), apSkeleton, apFile);
+        return true;
+    }
+
+    // Loose files only. apFile: a file of the list, or a pattern.
+    bool HasOwnFile(const char* apFile)
+    {
+        char file[2 * MAX_PATH];
+        if (!GetPath(file, sFirstPersonSkeleton.uValue.str, apFile))
+            return false;
+        char path[2 * MAX_PATH + 16];
+        sprintf(path, "Data\\Meshes\\%s", file);
+        WIN32_FIND_DATAA data;
+        HANDLE hFind = FindFirstFileA(path, &data);
+        if (hFind == INVALID_HANDLE_VALUE)
+            return false;
+        FindClose(hFind);
+        return true;
+    }
+
     // The settings for the folder a file of SpecialAnims is in, or 0 when first person doesn't use it.
     const Folder* FindFolder(const char* apFile)
     {
@@ -68,7 +101,10 @@ namespace
         Folder& folder = s_aFolders[s_iFolders++];
         memcpy(folder.acName, apFile, uiLen);
         folder.acName[uiLen] = 0;
-        folder.bEnabled = GetPrivateProfileIntA(folder.acName, "bEnabled", 0, kIni) != 0;
+        char pattern[sizeof(folder.acName) + 8];
+        sprintf(pattern, "%s\\*.kf", folder.acName);
+        folder.bOwnFiles = HasOwnFile(pattern);
+        folder.bEnabled = folder.bOwnFiles || GetPrivateProfileIntA(folder.acName, "bEnabled", 0, kIni) != 0;
         folder.shift.x = ReadFloat(folder.acName, "fRight");
         folder.shift.y = ReadFloat(folder.acName, "fForward");
         folder.shift.z = ReadFloat(folder.acName, "fUp");
@@ -151,13 +187,6 @@ void FirstPersonAnims::Add(TESNPC* apPlayerBase, Animation* apAnimation)
 {
     if (!GetSignature(apPlayerBase))
         return;
-    char path[MAX_PATH];
-    strncpy(path, apPlayerBase->GetModel(), sizeof(path) - 1);
-    path[sizeof(path) - 1] = 0;
-    char* pSlash = strrchr(path, '\\');
-    if (!pSlash)
-        return;
-    *pSlash = 0;
     for (BSSimpleList<const char*>* p = apPlayerBase->GetKFFiles(); p && p->m_item; p = p->m_pkNext)
     {
         const Folder* pFolder = FindFolder(p->m_item);
@@ -165,7 +194,9 @@ void FirstPersonAnims::Add(TESNPC* apPlayerBase, Animation* apAnimation)
             continue;
         s_shift = pFolder->shift;
         char file[2 * MAX_PATH];
-        sprintf(file, "%s\\SpecialAnims\\%s", path, p->m_item);
+        if (pFolder->bOwnFiles ? !HasOwnFile(p->m_item) || !GetPath(file, sFirstPersonSkeleton.uValue.str, p->m_item)
+                               : !GetPath(file, apPlayerBase->GetModel(), p->m_item))
+            continue;   // not made for first person: the game's own stays
         if (KFModel* pModel = pModelLoader->LoadKF(file))
             apAnimation->AddAnimation(pModel, false, FitFirstPerson);
     }

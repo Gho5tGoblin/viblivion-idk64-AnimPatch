@@ -1,10 +1,25 @@
 # Special animations in first person
 
 Mods that give weapons their own animations, such as CCAO, add files from `Characters\_Male\SpecialAnims` to your
-character while you play (`ToggleSpecialAnim`). The original game only uses them in third person. idk64 can play the same
-files on the first person arms.
+character while you play (`ToggleSpecialAnim`). The original game only uses them in third person. idk64 can use
+them on the first person arms too.
 
-It is off until `Data\OBSE\Plugins\FirstPersonAnims.ini` turns it on for a folder. Each section is a folder of SpecialAnims:
+## Files made for first person
+
+Put them in `Meshes\Characters\_1stPerson\SpecialAnims`, with the folder and file names of the third person ones:
+
+    Meshes\Characters\_Male\SpecialAnims\CCAO\2H_Spear\twohandidle.kf       third person
+    Meshes\Characters\_1stPerson\SpecialAnims\CCAO\2H_Spear\twohandidle.kf  first person
+
+They are used whenever the third person file is on your character's list, and nothing else has to be set. An action
+without a first person file keeps the game's own. They must be loose files, not in a BSA.
+
+Like the game's first person files, they should key `Bip` for the height of the body, and hold `Bip01 NonAccum` and
+`Camera01` still.
+
+## Third person files in first person
+
+For a folder without files of its own, `Data\OBSE\Plugins\FirstPersonAnims.ini` can have the third person files used. Each section is a folder of SpecialAnims:
 
 ```ini
 [CCAO\2H_Spear]
