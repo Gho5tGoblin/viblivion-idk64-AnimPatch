@@ -879,8 +879,8 @@ public:
     // FUNCTION PC1.2.1 0x00664F70 XB1.2.1 0x82418D58 PC1.2 0x00664A20 PC1.1 0x00651860 PC1.0 0x00651AF0 XB1.0 ?.
     void Show1stPerson(bool abFirstPerson);
 #ifdef VIBLIVION
-    // Loads the first person animations again when the special animations they use have changed.
-    void UpdateFirstPersonAnims();
+    // Loads a view's animations again when other sets apply (PlayerAnims.h).
+    void UpdatePlayerAnims();
 #endif
     // Name & args & locals src: OR PDB.
     // FUNCTION PC1.2.1 0x0066C6A0 XB1.2.1 0x82285AD8 PC1.2 0x0066C160 PC1.1 0x00659FC0 PC1.0 0x0065A210 XB1.0 ?.

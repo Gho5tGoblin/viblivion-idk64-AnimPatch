@@ -1,4 +1,4 @@
-#include "Oblivion/AI/FirstPersonAnims.h"
+#include "Oblivion/AI/PlayerAnims.h"
 #include "OBSE/obse_prefix.h"
 // Blockhead for the engine, after shadeMe's plugin (11.1): the same folders, file names, commands and Blockhead.ini, so mods
 // made for it work. Written anew against the game's classes. A replacement comes from, in this order: a script, a file for
@@ -561,10 +561,13 @@ static bool Cmd_SetFaceGenAge_Execute(COMMAND_ARGS)
 static bool Cmd_RefreshAnimData_Execute(COMMAND_ARGS)
 {
 	result = 0;
+	if (thisObj == pPlayer)
+		PlayerAnims::Reload();
 	if (thisObj)
 		thisObj->InitAnimation();
-	if (thisObj == pPlayer)
-		FirstPersonAnims::Reload();
+	if (thisObj == pPlayer && IsConsoleMode())
+		for (const std::string& line : PlayerAnims::Describe())
+			Console_Print("%s", line.c_str());
 	return true;
 }
 

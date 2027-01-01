@@ -1,5 +1,6 @@
 // File src: OR PDB (W:/Altar/Oblivion/Sources/TES Shared/Animation.cpp).
 #define ANIMATION_SMART_MANAGER
+#include "Oblivion/AI/PlayerAnims.h"
 #include "BSShared/BSAssert.h"
 #ifdef XENON
 #include "BSShared/NiObjectGarbage.h"
@@ -1500,6 +1501,27 @@ void Animation::AddGroup(TESAnimGroup* pAnimGroup)
     InitGroupSpeed(pAnimGroup);
 }
 
+#ifdef VIBLIVION
+void Animation::RemoveSequences(UInt16 asAnimGroup)
+{
+    AnimSequenceBase* panimSeq;
+    if (!spManager || !pAnimSequenceMap->GetAt(asAnimGroup, panimSeq))
+        return;
+    for (SInt32 i = 0; i < 5; i++)
+        if (pCurrentSequence[i] && pCurrentSequence[i]->GetAnimGroup()->GetAnimGroupType() == asAnimGroup)
+            return;
+    while (BSAnimGroupSequence* pseq = panimSeq->GetSequenceToPlay(0))
+    {
+        NiPointer<BSAnimGroupSequence> spHold = pseq;
+        spManager->RemoveSequence(pseq);
+        if (panimSeq->RemoveSequence(pseq))
+            break;
+    }
+    pAnimSequenceMap->RemoveAt(asAnimGroup);
+    delete panimSeq;
+}
+#endif
+
 // Name & args & locals src: OR PDB.
 // FUNCTION PC1.2.1 0x00472330 XB1.2.1 0x8219D760 PC1.2 0x00472220 PC1.1 0x0046AE00 PC1.0 0x0046AE90 XB1.0 ?.
 SInt16 Animation::GetGroupSpeed(UInt16 asAnimGroup)
@@ -2280,7 +2302,7 @@ typedef NiTMapBase<NiTPointerAllocator<unsigned int>, unsigned short, AnimSequen
 // is set. Returns whether the sequence was added or queued.
 // Name & args src: OR PDB.
 // FUNCTION PC1.2.1 0x00474070 XB1.2.1 0x8219B678 PC1.2 0x00473F80 PC1.1 0x0046DC80 PC1.0 0x0046DD20 XB1.0 ?.
-bool Animation::AddAnimation(KFModel* apKFModel, bool abDelaySequenceClone, void (*apFit)(BSAnimGroupSequence*))
+bool Animation::AddAnimation(KFModel* apKFModel, bool abDelaySequenceClone)
 {
     NiPointer<TESAnimGroup> spanimGroup = apKFModel->GetAnimGroup();
     if (!spanimGroup)
@@ -2350,8 +2372,6 @@ bool Animation::AddAnimation(KFModel* apKFModel, bool abDelaySequenceClone, void
     {
     NiControllerSequence* pSequence = apKFModel->GetSequence();
     BSAnimGroupSequence* pseq = new BSAnimGroupSequence((TESAnimGroup*)apKFModel->GetAnimGroup(), pSequence);
-    if (apFit)
-        apFit(pseq);
     panimSeq->SetSequence(pseq);
     if (!spManager->AddSequence(pseq, 0, true))
     {
@@ -2879,6 +2899,19 @@ void Animation::LoadPowerAttacks(TESObjectREFR* apRef, bool abSkipUpdate)
             }
         }
     }
+#ifdef VIBLIVION
+    if (apRef == pPlayer)
+        for (BSSimpleList<const char*>* p = pfileList; p && p->m_item; p = p->m_pkNext)
+        {
+            const std::string kFile = PlayerAnims::FindPowerAttack(p->m_item, this == pPlayer->GetAnimation(true));
+            if (kFile.empty())
+                continue;
+            char* pFile = (char*)FormHeap_Allocate(kFile.size() + 1);
+            strcpy(pFile, kFile.c_str());
+            delete p->m_item;
+            p->m_item = pFile;
+        }
+#endif
     AddPowerAttacks(pfileList);
     if (!abSkipUpdate)
         Update(apRef, 0.0f, -1.0f);

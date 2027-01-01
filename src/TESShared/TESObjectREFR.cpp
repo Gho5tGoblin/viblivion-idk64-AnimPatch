@@ -1,4 +1,5 @@
 // File src: OR PDB (W:/Altar/Oblivion/Sources/TES Shared/TESObjectREFR.cpp).
+#include "Oblivion/AI/PlayerAnims.h"
 #include "OBSE/Hooks_Blockhead.h"
 #include "BSHavok/bhkBinaryAction.h"
 #include "BSHavok/bhkBlendController.h"
@@ -6630,6 +6631,10 @@ void TESObjectREFR::InitAnimation()
                     panim->AddSpecialAnimations(((TESNPC*)pBase)->GetKFFiles(), path);
                 }
             }
+#ifdef VIBLIVION
+            if (this == pPlayer)
+                PlayerAnims::Add(panim, false);
+#endif
 #ifdef VIBLIVION_OBSE
             strcpy(path, ((TESActorBase*)pBase)->GetModel());
             if (char* pfolderEnd = strrchr(path, '\\'))

@@ -2001,7 +2001,7 @@
 				>
 			</File>
 			<File
-				RelativePath="Oblivion\AI\FirstPersonAnims.cpp"
+				RelativePath="Oblivion\AI\PlayerAnims.cpp"
 				>
 			</File>
 			<File
